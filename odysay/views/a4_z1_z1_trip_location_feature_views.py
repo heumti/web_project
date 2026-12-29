@@ -1,5 +1,7 @@
 from flask import Blueprint, jsonify, g, request
 from datetime import datetime
+from werkzeug.exceptions import Conflict
+from odysay.moderation import protect_hidden_descendants
 from odysay.models import db, Bookmark, TripLocationmd, Review, User, TravelTalk, TravelTalkComment
 from odysay.models import ReviewRecommend
 from odysay.models import TravelTalkRecommend
@@ -561,6 +563,16 @@ def travel_talk_delete(talk_id):
             'success': False,
             'message': '삭제 권한이 없습니다.'
         }), 403
+
+    # 관리자가 숨긴 댓글은 신고 처리의 근거라서 작성자가 함께 지울 수 없게 막는다.
+    # 화면이 응답을 JSON으로 읽으므로 기본 오류 페이지 대신 JSON으로 알린다.
+    try:
+        protect_hidden_descendants('talk', talk.id)
+    except Conflict as error:
+        return jsonify({
+            'success': False,
+            'message': error.description
+        }), 409
 
     TravelTalkComment.query.filter_by(
         travel_talk_id=talk.id

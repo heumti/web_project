@@ -4,6 +4,7 @@ import math
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, current_app, g, abort
 from werkzeug.utils import secure_filename
+from odysay.moderation import protect_hidden_descendants
 from odysay.models import (
     db, User, Uploadmd, TripLocationmd,
     Bookmark, Review, TravelTalk,
@@ -193,6 +194,9 @@ def trip_location_delete(place_id):
         return redirect(
             url_for('trip_location.trip_location_detail', place_id=place_id)
         )
+
+    # 관리자가 숨긴 리뷰·댓글이 있으면 409로 중단해 신고 처리의 근거를 남긴다
+    protect_hidden_descendants('place', place_id)
 
     # 여행톡에 달린 댓글 삭제
     talk_ids = [
