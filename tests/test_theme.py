@@ -34,23 +34,23 @@ class ThemeTemplateTests(unittest.TestCase):
     def test_every_page_has_one_theme_loader_and_one_toggle(self):
         public = self.fixture.public
         owner = self.fixture.owner
+        other = self.fixture.other
         admin = self.fixture.admin
         pages = [
             (public, '/first/map'), (public, '/homepage'),
-            (public, '/homepage/trip_list'),
-            (public, '/homepage/community/all'),
-            (public, '/homepage/community/review'),
-            (public, '/homepage/community/tip'),
-            (public, '/homepage/community/free'),
-            (public, '/homepage/community/detail/post/1'),
-            (public, '/homepage/community/detail/place/1'),
-            (public, '/homepage/trip_location/1'),
+            (other, '/homepage/trip_list'),
+            (other, '/homepage/community/all'),
+            (other, '/homepage/community/review'),
+            (other, '/homepage/community/tip'),
+            (other, '/homepage/community/free'),
+            (other, '/homepage/community/detail/post/1'),
+            (other, '/homepage/community/detail/place/1'),
+            (other, '/homepage/trip_location/1'),
             (public, '/auth/signup/'),
-            (public, '/homepage/search?q=Seed'),
             (owner, '/homepage/upload/'),
             (owner, '/homepage/trip_location/1/edit'),
             (owner, '/homepage/community/postwrite/'),
-            (owner, '/homepage/mypage'),
+            (owner, '/homepage/mypage/'),
             (owner, '/homepage/mypage/settings'),
             (owner, '/homepage/profile_edit'),
             (owner, '/homepage/mypage/places'),

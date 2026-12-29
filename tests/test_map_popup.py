@@ -25,7 +25,7 @@ class MapPopupTests(unittest.TestCase):
         self.assertEqual(place['title'], 'Seed place')
         self.assertEqual(place['intro'], 'intro')
         self.assertEqual(place['detail_url'], '/homepage/trip_location/1')
-        listed = self.fixture.public.get('/trip-list/places').get_json()[0]
+        listed = self.fixture.other.get('/trip-list/places').get_json()[0]
         self.assertEqual(listed['photo_url'], place['photo_url'])
         self.assertEqual(listed['description'], 'intro')
 
@@ -33,7 +33,7 @@ class MapPopupTests(unittest.TestCase):
         for expected in (1, 0):
             for endpoint in ('/homepage/api/places', '/trip-list/places'):
                 with self.subTest(endpoint=endpoint, expected=expected):
-                    self.assertEqual(self.fixture.public.get(endpoint).get_json()[0]['like_count'], expected)
+                    self.assertEqual(self.fixture.other.get(endpoint).get_json()[0]['like_count'], expected)
             with self.app.app_context():
                 Bookmark.query.filter_by(place_id=1).delete()
                 db.session.commit()

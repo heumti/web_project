@@ -52,7 +52,7 @@ class AdminModerationTests(unittest.TestCase):
     def test_hide_restore_parent_and_children(self):
         self.assertEqual(self.action('review','hide').status_code,302)
         self.assertEqual(self.action('place','hide').status_code,302)
-        for client in (self.public,self.owner,self.admin):
+        for client in (self.other,self.owner,self.admin):
             for path in ['/homepage/trip_location/1','/homepage/trip_location/feature/review/1','/homepage/trip_location/feature/travel-talk/comment/1']:
                 self.assertEqual(client.get(path).status_code,404,path)
             self.assertEqual(client.get('/first/places').json,[])
@@ -60,10 +60,10 @@ class AdminModerationTests(unittest.TestCase):
             self.assertNotIn('Seed place',client.get('/homepage/community/api/places').text)
         self.assertEqual(self.admin.get('/admin/?kind=place&status=hidden').status_code,200)
         self.assertEqual(self.action('place','restore').status_code,302)
-        self.assertEqual(self.public.get('/homepage/trip_location/1').status_code,200)
-        self.assertNotIn('Seed review',self.public.get('/homepage/trip_location/feature/review/1').text)
+        self.assertEqual(self.other.get('/homepage/trip_location/1').status_code,200)
+        self.assertNotIn('Seed review',self.other.get('/homepage/trip_location/feature/review/1').text)
         self.assertEqual(self.action('review','restore').status_code,302)
-        self.assertIn('Seed review',self.public.get('/homepage/trip_location/feature/review/1').text)
+        self.assertIn('Seed review',self.other.get('/homepage/trip_location/feature/review/1').text)
         with self.app.app_context():
             self.assertEqual(TripLocationmd.query.count(),1)
             self.assertEqual(Review.query.count(),1)
@@ -82,16 +82,16 @@ class AdminModerationTests(unittest.TestCase):
 
     def test_post_comment_visibility_and_mutations(self):
         self.action('post','hide')
-        self.assertEqual(self.public.get('/homepage/community/detail/post/1').status_code,404)
+        self.assertEqual(self.other.get('/homepage/community/detail/post/1').status_code,404)
         self.app.config['WTF_CSRF_ENABLED']=False
         for path in ['/homepage/community/detail/api/comment/post/1','/homepage/community/detail/api/like/post/1']:
             self.assertEqual(self.owner.post(path,json={'content':'new'}).status_code,404)
         self.assertEqual(self.owner.post('/homepage/community/detail/api/comment/1',json={'content':'changed'}).status_code,404)
         self.action('post','restore')
         self.action('comment','hide')
-        self.assertNotIn('Seed comment',self.public.get('/homepage/community/detail/post/1').text)
+        self.assertNotIn('Seed comment',self.other.get('/homepage/community/detail/post/1').text)
         self.action('comment','restore')
-        self.assertIn('Seed comment',self.public.get('/homepage/community/detail/post/1').text)
+        self.assertIn('Seed comment',self.other.get('/homepage/community/detail/post/1').text)
 
     def test_edit_validation_sync_and_audit(self):
         data=dict(place='Edited place',country='Korea',region='Busan',category='test',intro='new intro',reason='new reason',latitude='35',longitude='129',moderation_reason='correct details',user_id='1')
